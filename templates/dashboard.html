@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .status {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .note {
+            background: #fafafa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border-left: 3px solid #4CAF50;
+        }
+        .note-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .note-content {
+            color: #666;
+            white-space: pre-wrap;
+        }
+        .note-date {
+            color: #999;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        .empty {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Notes</h1>
+        <div class="status" id="status">Loading...</div>
+        <div id="notes"></div>
+    </div>
+
+    <script>
+        const source = new EventSource('/stream/notes');
+        
+        source.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            document.getElementById('status').textContent = `${data.count} notes`;
+            
+            const container = document.getElementById('notes');
+            if (data.notes.length === 0) {
+                container.innerHTML = '<div class="empty">No notes yet</div>';
+                return;
+            }
+            
+            container.innerHTML = data.notes.map(note => `
+                <div class="note">
+                    <div class="note-title">#${note.id} - ${note.title}</div>
+                    <div class="note-content">${note.content}</div>
+                    <div class="note-date">${new Date(note.created_at).toLocaleString()}</div>
+                </div>
+            `).join('');
+        };
+        
+        source.onerror = function() {
+            document.getElementById('status').textContent = 'Connection lost';
+        };
+    </script>
+</body>
+</html>

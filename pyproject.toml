@@ -1,0 +1,16 @@
+[project]
+name = "notes-mcp-server"
+version = "0.1.0"
+description = "Simple Notes/Todo MCP Server"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=0.9.0",
+    "anthropic>=0.18.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0"
+]
+
+[project.scripts]
+notes-mcp-server = "notes_mcp_server:main"
